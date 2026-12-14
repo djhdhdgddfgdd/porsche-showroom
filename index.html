@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PORSCHE 911 GT3 RS — Motorsport Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #050608;
+      --text-primary: #f6f7f9;
+      --text-secondary: rgba(235, 240, 248, 0.72);
+      --text-muted: rgba(235, 240, 248, 0.48);
+      --hairline: rgba(255, 255, 255, 0.10);
+      --car-base: #377b57;
+      --car-accent: #5eb885;
+      --car-bright: #8bbfa0;
+      --car-glow: rgba(94, 184, 133, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-obsidian);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fixed deep showroom atmospheric backdrop keeping lower sections genuinely transparent */
+    .ambient-universe {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #050608;
+    }
+
+    .ambient-universe-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      filter: blur(12px) saturate(0.8) brightness(0.6);
+      transform: scale(1.06);
+    }
+
+    .ambient-universe-tint {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 15%, var(--car-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 90% 55% at 50% 88%, rgba(0, 0, 0, 0.82) 0%, rgba(5, 6, 8, 0.94) 100%);
+      transition: background 600ms ease;
+    }
+
+    /* =========================================================================
+       TOP MAIN HEADER: Auto-hides upward on car motion; returns smoothly on stop
+       Left: PORSCHE Wordmark | Center: Nav Links | Right: Real Porsche Crest
+       ========================================================================= */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 40px;
+      background: linear-gradient(to bottom, rgba(5, 6, 8, 0.78) 0%, rgba(5, 6, 8, 0.0) 100%);
+      transition:
+        transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 260ms ease,
+        background-color 280ms ease,
+        backdrop-filter 280ms ease,
+        border-color 280ms ease;
+      will-change: transform, opacity;
+    }
+
+    .site-header.scrolled {
+      background: rgba(5, 6, 8, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .site-header.is-moving {
+      transform: translate3d(0, -115%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .header-brand {
+      justify-self: start;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-wordmark {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .brand-model {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--car-accent);
+      transition: color 450ms ease;
+      white-space: nowrap;
+    }
+
+    .header-nav {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-item {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-decoration: none;
+      position: relative;
+      padding: 6px 0;
+      transition: color 220ms ease;
+      white-space: nowrap;
+    }
+
+    .nav-item::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--car-accent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 240ms ease, background-color 450ms ease;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-item:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* Official Porsche Crest Emblem positioned strictly opposite Brand Wordmark */
+    .header-crest {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: transform 240ms ease, filter 240ms ease;
+    }
+
+    .header-crest:hover {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 12px rgba(232, 204, 132, 0.35));
+    }
+
+    .crest-img {
+      width: 34px;
+      height: 41px;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* =========================================================================
+       SECTION 1: FULLSCREEN 100dvh SHOWROOM STAGE
+       ========================================================================= */
+    .hero-showroom {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100dvh;
+      min-height: 620px;
+      overflow: hidden;
+      background: #050608;
+      user-select: none;
+    }
+
+    .showroom-canvas {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -54%);
+      width: max(100%, 177.7778dvh);
+      height: max(100dvh, 56.25vw);
+      pointer-events: none;
+    }
+
+    .stage-plane {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .stage-asset {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: fill;
+      will-change: transform, opacity, clip-path;
+    }
+
+    #fixedBgPlane {
+      z-index: 10;
+    }
+
+    #floorPlane {
+      z-index: 15;
+    }
+    #floorPlane .stage-asset {
+      mix-blend-mode: screen;
+    }
+
+    #ledPlane {
+      z-index: 20;
+    }
+    #ledPlane .stage-asset {
+      mix-blend-mode: screen;
+    }
+
+    #carPlane {
+      z-index: 30;
+    }
+
+    .car-rig {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity;
+    }
+
+    .car-contact-shadow {
+      position: absolute;
+      left: 16%;
+      top: 72.5%;
+      width: 69%;
+      height: 16.5%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(0, 0, 0, 0.90) 0%,
+        rgba(0, 0, 0, 0.56) 46%,
+        rgba(0, 0, 0, 0) 76%
+      );
+      z-index: 1;
+    }
+
+    .car-body-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 2;
+    }
+
+    /* Pixel-locked Porsche wheel mounts */
+    .wheel-mount {
+      position: absolute;
+      z-index: 3;
+      aspect-ratio: 1 / 1;
+      pointer-events: none;
+    }
+
+    .wheel-mount.rear {
+      left: 28.1994%;
+      top: 68.6508%;
+      height: 15.9436%;
+      transform: translate(-50%, -50%) scaleX(0.8938);
+    }
+
+    .wheel-mount.front {
+      left: 65.1786%;
+      top: 71.3624%;
+      height: 17.0723%;
+      transform: translate(-50%, -50%) scaleX(0.9174);
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .hero-bottom-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 185px;
+      z-index: 35;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(5, 6, 8, 0.94) 0%,
+        rgba(5, 6, 8, 0.56) 52%,
+        rgba(5, 6, 8, 0) 100%
+      );
+      transition: opacity 280ms ease;
+    }
+
+    .hero-bottom-scrim.is-moving {
+      opacity: 0;
+    }
+
+    /* Floating Edition Text + Controls Dock — hides downward during motion like Header hides upward */
+    .hero-dock {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 28px;
+      z-index: 45;
+      max-width: 1440px;
+      margin-inline: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      transition:
+        transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 260ms ease;
+      will-change: transform, opacity;
+    }
+
+    .hero-dock.is-moving {
+      transform: translate3d(0, 64px, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hero-edition-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .edition-kicker {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--car-accent);
+      transition: color 450ms ease;
+    }
+
+    .edition-headline {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: clamp(32px, 3.8vw, 52px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 0.98;
+      color: var(--text-primary);
+    }
+
+    .edition-subcopy {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 46ch;
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dock-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(10, 12, 16, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Clean Dot-Free Paint Selector Buttons */
+    .swatch-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .swatch-btn::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 4px;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--btn-paint, rgba(255,255,255,0.25));
+      opacity: 0.45;
+      transition: opacity 200ms ease;
+    }
+
+    .swatch-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .swatch-btn:hover::after {
+      opacity: 0.85;
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.10);
+      border-color: var(--car-accent);
+    }
+
+    .swatch-btn[aria-pressed="true"]::after {
+      opacity: 1;
+    }
+
+    .nav-step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(10, 12, 16, 0.58);
+      backdrop-filter: blur(14px);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease, transform 160ms ease;
+    }
+
+    .nav-step-btn:hover {
+      border-color: var(--car-accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .auto-toggle-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(10, 12, 16, 0.58);
+      backdrop-filter: blur(14px);
+      color: var(--text-secondary);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+    }
+
+    .auto-toggle-btn[aria-pressed="true"] {
+      color: var(--text-primary);
+      border-color: var(--car-accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* =========================================================================
+       BELOW THE FOLD: TRANSPARENT PORSCHE MOTORSPORT SECTIONS & LARGE TYPOGRAPHY
+       ========================================================================= */
+    .editorial-main {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+    }
+
+    .brand-band {
+      max-width: 1380px;
+      margin-inline: auto;
+      padding: 112px 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      background: transparent;
+    }
+
+    .band-eyebrow {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--car-accent);
+      margin-bottom: 14px;
+      transition: color 450ms ease;
+    }
+
+    .band-title {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: clamp(44px, 6vw, 84px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 0.96;
+      color: var(--text-primary);
+      max-width: 16ch;
+    }
+
+    .band-lead {
+      font-size: clamp(16px, 1.4vw, 20px);
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 58ch;
+      margin-top: 18px;
+    }
+
+    .telemetry-grid {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .glass-stat {
+      padding: 34px 28px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 540ms ease, transform 540ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease;
+    }
+
+    .glass-stat.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glass-stat:hover {
+      border-color: var(--car-accent);
+    }
+
+    .stat-figure {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: clamp(48px, 5.2vw, 76px);
+      font-weight: 700;
+      line-height: 0.94;
+      color: var(--car-accent);
+      transition: color 450ms ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-unit {
+      font-size: 0.48em;
+      letter-spacing: 0.06em;
+      margin-left: 4px;
+      color: var(--car-bright);
+    }
+
+    .stat-name {
+      margin-top: 16px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .stat-note {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .aero-columns {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .aero-card {
+      padding: 38px 30px;
+      border-radius: 18px;
+      background: rgba(10, 12, 16, 0.24);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 580ms ease, transform 580ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease;
+    }
+
+    .aero-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .aero-card:hover {
+      border-color: var(--car-accent);
+    }
+
+    .aero-metric {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--car-accent);
+      line-height: 1;
+      transition: color 450ms ease;
+    }
+
+    .aero-heading {
+      margin-top: 16px;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .aero-desc {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .paint-grid {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .paint-tile {
+      text-align: left;
+      padding: 22px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      cursor: pointer;
+      transition: transform 240ms ease, border-color 240ms ease, background-color 240ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: inherit;
+    }
+
+    .paint-tile:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .paint-tile.active {
+      border-color: var(--car-accent);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .paint-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+      display: grid;
+      place-items: center;
+      padding: 6px;
+    }
+
+    .paint-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .paint-swatch-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+    }
+
+    .paint-title {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1.05;
+    }
+
+    .paint-code {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .closing-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .btn-return {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      border-radius: 999px;
+      border: 1px solid var(--car-accent);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 220ms ease, transform 200ms ease, box-shadow 220ms ease;
+    }
+
+    .btn-return:hover {
+      background: var(--car-base);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px var(--car-glow);
+    }
+
+    .site-footer {
+      max-width: 1380px;
+      margin-inline: auto;
+      padding: 28px 40px 44px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       MOBILE VIEWPORT MATCHING DESKTOP CAMERA FRAMING (9:19.5 VERTICAL SUITE)
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .aero-columns {
+        grid-template-columns: 1fr;
+      }
+      .paint-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .site-header {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 10px 12px;
+        padding: 14px 18px;
+      }
+
+      .header-brand {
+        grid-column: 1;
+        grid-row: 1;
+        gap: 8px;
+      }
+
+      .brand-wordmark {
+        font-size: 20px;
+        letter-spacing: 0.18em;
+      }
+
+      .brand-model {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+      }
+
+      .header-crest {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .crest-img {
+        width: 28px;
+        height: 34px;
+      }
+
+      .header-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .nav-item {
+        font-size: 10.5px;
+        letter-spacing: 0.09em;
+        padding: 4px 0;
+      }
+
+      .hero-showroom {
+        height: 100dvh;
+        min-height: 660px;
+      }
+
+      .showroom-canvas {
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: max(100%, 46.1538dvh);
+        height: max(100dvh, 216.6667vw);
+      }
+
+      /* 1:1 Un-stretched Native Desktop Proportions locked over Mobile Scene (scene_y=335/1560) */
+      .car-rig {
+        left: -14.971%;
+        top: 21.474%;
+        width: 128.983%;
+        height: 33.462%;
+      }
+
+      .hero-bottom-scrim {
+        height: 225px;
+      }
+
+      .hero-dock {
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+        gap: 14px;
+      }
+
+      .edition-headline {
+        font-size: 32px;
+      }
+
+      .edition-subcopy {
+        font-size: 13px;
+      }
+
+      .hero-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .dock-bar {
+        flex: 1 1 100%;
+        justify-content: space-between;
+        padding: 4px;
+        gap: 2px;
+      }
+
+      /* Clean dot-free text labels visible neatly on 390px phone bar */
+      .swatch-btn {
+        flex: 1;
+        padding: 0 4px;
+        height: 32px;
+        font-size: 10px;
+        letter-spacing: 0.03em;
+      }
+
+      .swatch-btn::after {
+        left: 7px;
+        right: 7px;
+        bottom: 3px;
+      }
+
+      .brand-band {
+        padding: 68px 20px;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 36px;
+      }
+
+      .glass-stat {
+        padding: 22px 16px;
+      }
+
+      .aero-columns {
+        gap: 16px;
+        margin-top: 36px;
+      }
+
+      .paint-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .site-footer {
+        padding: 24px 20px 36px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage-plane, .stage-asset, .car-rig, .wheel-disc, .site-header, .hero-dock, .glass-stat, .aero-card {
+        transition-duration: 120ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Ambient Backdrop -->
+  <div class="ambient-universe" aria-hidden="true">
+    <img class="ambient-universe-img" src="assets/backgrounds/bg_showroom_fixed.jpg" alt="" />
+    <div class="ambient-universe-tint"></div>
+  </div>
+
+  <!-- Top Header: Brand Name (Left) · Main Menu (Center) · Official Porsche Crest (Right) -->
+  <header class="site-header" id="siteHeader">
+    <a class="header-brand" href="#hero">
+      <span class="brand-wordmark">PORSCHE</span>
+      <span class="brand-model" id="headerEditionTag">911 GT3 RS</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Main navigation">
+      <a class="nav-item" href="#hero">Showcase</a>
+      <a class="nav-item" href="#telemetry">Telemetry</a>
+      <a class="nav-item" href="#aerodynamics">Aerodynamics</a>
+      <a class="nav-item" href="#paint-studio">Paint Studio</a>
+    </nav>
+
+    <a class="header-crest" href="#paint-studio" aria-label="Official Porsche Stuttgart Crest">
+      <img class="crest-img" src="assets/branding/porsche_crest_gold.svg" alt="Porsche Crest" />
+    </a>
+  </header>
+
+  <!-- Full-Screen 100dvh Showroom Hero -->
+  <section class="hero-showroom" id="hero">
+    <div class="showroom-canvas" id="showroomCanvas">
+      <div class="stage-plane" id="fixedBgPlane">
+        <img class="stage-asset" id="bgFixedImg" src="assets/backgrounds/bg_showroom_fixed.jpg" alt="Porsche 911 GT3 RS Showroom" />
+      </div>
+
+      <div class="stage-plane" id="floorPlane"></div>
+      <div class="stage-plane" id="ledPlane"></div>
+      <div class="stage-plane" id="carPlane"></div>
+    </div>
+
+    <div class="hero-bottom-scrim" id="heroScrim" aria-hidden="true"></div>
+
+    <!-- Edition Title & Controls Dock: glides down during car transitions like Header hides up -->
+    <div class="hero-dock" id="heroDock">
+      <div class="hero-edition-meta">
+        <span class="edition-kicker" id="heroKicker">PAINT TO SAMPLE ATELIER</span>
+        <h1 class="edition-headline" id="heroTitle">SIGNAL EMERALD</h1>
+        <p class="edition-subcopy" id="heroDesc">Deep jewel emerald metallic coachwork paired with Satin Aurum center-lock magnesium wheels and balanced emerald studio light.</p>
+      </div>
+
+      <div class="hero-controls">
+        <div class="dock-bar" role="group" aria-label="Color Specifications">
+          <button class="swatch-btn" data-idx="0" aria-pressed="true" style="--btn-paint:#5eb885;">Emerald</button>
+          <button class="swatch-btn" data-idx="1" aria-pressed="false" style="--btn-paint:#63a3d8;">Sapphire</button>
+          <button class="swatch-btn" data-idx="2" aria-pressed="false" style="--btn-paint:#e14b51;">Carmine</button>
+          <button class="swatch-btn" data-idx="3" aria-pressed="false" style="--btn-paint:#cbb088;">Gold</button>
+          <button class="swatch-btn" data-idx="4" aria-pressed="false" style="--btn-paint:#a97fc4;">Viola</button>
+        </div>
+
+        <button class="nav-step-btn" id="prevBtn" title="Previous Edition (Reverse)" aria-label="Previous Edition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <button class="auto-toggle-btn" id="autoPlayBtn" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          Tour
+        </button>
+
+        <button class="nav-step-btn" id="nextBtn" title="Next Edition (Drive Forward)" aria-label="Next Edition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="editorial-main">
+    <section class="brand-band" id="telemetry">
+      <div class="band-eyebrow">WEISSACH TELEMETRY</div>
+      <h2 class="band-title">BUILT WITHOUT COMPROMISE</h2>
+      <p class="band-lead">
+        Derived straight from endurance GT3 homologation, the 911 GT3 RS channels high-revving atmospheric throttle response with active motorsport downforce.
+      </p>
+
+      <div class="telemetry-grid">
+        <article class="glass-stat" data-reveal>
+          <div class="stat-figure">525<span class="stat-unit">PS</span></div>
+          <div class="stat-name">Atmospheric Flat-Six</div>
+          <p class="stat-note">4.0-liter individual throttle-body boxer engine built with solid motorsport rocker arms.</p>
+        </article>
+
+        <article class="glass-stat" data-reveal style="transition-delay: 70ms;">
+          <div class="stat-figure">9,000<span class="stat-unit">RPM</span></div>
+          <div class="stat-name">Screaming Redline</div>
+          <p class="stat-note">Instant mechanical linearity mated exclusively to a short-ratio 7-speed PDK gearbox.</p>
+        </article>
+
+        <article class="glass-stat" data-reveal style="transition-delay: 140ms;">
+          <div class="stat-figure">860<span class="stat-unit">KG</span></div>
+          <div class="stat-name">Peak Downforce</div>
+          <p class="stat-note">Double the downforce of its predecessor at 285 kmh through active front and rear wings.</p>
+        </article>
+
+        <article class="glass-stat" data-reveal style="transition-delay: 210ms;">
+          <div class="stat-figure">3.2<span class="stat-unit">SEC</span></div>
+          <div class="stat-name">0 to 100 kmh Sprint</div>
+          <p class="stat-note">Launch traction amplified by 20-inch front and 21-inch rear staggered center-lock forged wheels.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="brand-band" id="aerodynamics">
+      <div class="band-eyebrow">AERODYNAMIC ARCHITECTURE</div>
+      <h2 class="band-title">SCULPTED BY THE WIND TUNNEL</h2>
+      <p class="band-lead">
+        Every duct, louver, and carbon-fiber plane exists to extract cornering velocity and brake cooling efficiency under sustained circuit loads.
+      </p>
+
+      <div class="aero-columns">
+        <article class="aero-card" data-reveal>
+          <div class="aero-metric">DRS ACTIVE</div>
+          <h3 class="aero-heading">Swan-Neck Rear Wing</h3>
+          <p class="aero-desc">
+            Elevated above the roofline to eliminate underside airflow disturbance, flattening hydraulically on straights in under 0.5 seconds for minimal drag.
+          </p>
+        </article>
+
+        <article class="aero-card" data-reveal style="transition-delay: 90ms;">
+          <div class="aero-metric">CFRP SHELL</div>
+          <h3 class="aero-heading">Weissach Lightweighting</h3>
+          <p class="aero-desc">
+            Doors, front fenders, decklid, roof, and bolted roll cage are molded in woven carbon-fiber reinforced plastic to drop curb weight to 1,450 kg.
+          </p>
+        </article>
+
+        <article class="aero-card" data-reveal style="transition-delay: 180ms;">
+          <div class="aero-metric">CENTER LOCK</div>
+          <h3 class="aero-heading">Forged Magnesium Wheels</h3>
+          <p class="aero-desc">
+            Shedding 8 kg of rotating unsprung mass per vehicle while steering razor-sharp feedback straight through precision double-wishbone front kinematics.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="brand-band" id="paint-studio">
+      <div class="band-eyebrow">EXCLUSIVE SPECIFICATIONS</div>
+      <h2 class="band-title">CURATED ATELIER FINISHES</h2>
+      <p class="band-lead">
+        Select any specification below to return to the stage and watch its chassis roll dynamically under synchronized LED studio lighting.
+      </p>
+
+      <div class="paint-grid" id="paintGrid"></div>
+    </section>
+
+    <section class="brand-band">
+      <div class="closing-band">
+        <div>
+          <div class="band-eyebrow">STUTTGART WEISSACH DIVISION</div>
+          <h2 class="band-title">EXPERIENCE THE DRIVE</h2>
+          <p class="band-lead">Drive forward or reverse across every Paint to Sample finish with full mechanical wheel articulation.</p>
+        </div>
+        <a class="btn-return" href="#hero">
+          Return to Showcase
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>PORSCHE 911 GT3 RS WEISSACH</span>
+    <span>INTERACTIVE SHOWROOM EXPERIENCE</span>
+  </footer>
+
+  <script>
+    const EDITIONS = [
+      {
+        key: "emerald",
+        title: "SIGNAL EMERALD",
+        tag: "911 GT3 RS · EMERALD",
+        code: "PTS 22S · GREEN METALLIC",
+        desc: "Deep jewel emerald metallic coachwork paired with Satin Aurum center-lock magnesium wheels and balanced emerald studio light.",
+        baseHex: "#377b57",
+        accentHex: "#5eb885",
+        brightHex: "#8bbfa0",
+        glowRgba: "rgba(94, 184, 133, 0.28)",
+        body: "assets/cars/car_body_emerald.png",
+        rearWheel: "assets/wheels/wheel_rear_emerald.png",
+        frontWheel: "assets/wheels/wheel_front_emerald.png",
+        ledDesktop: "assets/leds/led_emerald.png",
+        floorDesktop: "assets/floors/floor_emerald.png",
+        ledMobile: "assets/mobile/led_emerald_mobile.png",
+        floorMobile: "assets/mobile/floor_emerald_mobile.png",
+      },
+      {
+        key: "sapphire",
+        title: "COBALT SAPPHIRE",
+        tag: "911 GT3 RS · SAPPHIRE",
+        code: "PTS M5C · COBALT METALLIC",
+        desc: "Precision cobalt sapphire lacquer with glacier studio glow revealing every aerodynamic louver along the carbon fenders.",
+        baseHex: "#2c5a81",
+        accentHex: "#63a3d8",
+        brightHex: "#9ebfd9",
+        glowRgba: "rgba(99, 163, 216, 0.28)",
+        body: "assets/cars/car_body_sapphire.png",
+        rearWheel: "assets/wheels/wheel_rear_sapphire.png",
+        frontWheel: "assets/wheels/wheel_front_sapphire.png",
+        ledDesktop: "assets/leds/led_sapphire.png",
+        floorDesktop: "assets/floors/floor_sapphire.png",
+        ledMobile: "assets/mobile/led_sapphire_mobile.png",
+        floorMobile: "assets/mobile/floor_sapphire_mobile.png",
+      },
+      {
+        key: "crimson",
+        title: "CARMINE RUBY",
+        tag: "911 GT3 RS · CARMINE",
+        code: "PTS M3C · CARMINE RED",
+        desc: "Signature track-bred carmine lacquer balanced against obsidian pillars and crisp ruby overhead LED refraction.",
+        baseHex: "#8c2d30",
+        accentHex: "#e14b51",
+        brightHex: "#f08a8d",
+        glowRgba: "rgba(225, 75, 81, 0.28)",
+        body: "assets/cars/car_body_crimson.png",
+        rearWheel: "assets/wheels/wheel_rear_crimson.png",
+        frontWheel: "assets/wheels/wheel_front_crimson.png",
+        ledDesktop: "assets/leds/led_crimson.png",
+        floorDesktop: "assets/floors/floor_crimson.png",
+        ledMobile: "assets/mobile/led_crimson_mobile.png",
+        floorMobile: "assets/mobile/floor_crimson_mobile.png",
+      },
+      {
+        key: "gold",
+        title: "CHAMPAGNE AURUM",
+        tag: "911 GT3 RS · AURUM",
+        code: "PTS Z19 · SATIN GOLD",
+        desc: "Warm brushed champagne gold finish echoing GT3 RS forged center-lock rims under soft amber showroom luminance.",
+        baseHex: "#947856",
+        accentHex: "#cbb088",
+        brightHex: "#e2cfb0",
+        glowRgba: "rgba(203, 176, 136, 0.28)",
+        body: "assets/cars/car_body_gold.png",
+        rearWheel: "assets/wheels/wheel_rear_gold.png",
+        frontWheel: "assets/wheels/wheel_front_gold.png",
+        ledDesktop: "assets/leds/led_gold.png",
+        floorDesktop: "assets/floors/floor_gold.png",
+        ledMobile: "assets/mobile/led_gold_mobile.png",
+        floorMobile: "assets/mobile/floor_gold_mobile.png",
+      },
+      {
+        key: "amethyst",
+        title: "VIOLA AMETHYST",
+        tag: "911 GT3 RS · VIOLA",
+        code: "PTS 3AE · VIOLA METALLIC",
+        desc: "Historic Stuttgart Viola metallic hue paired with sculpted forged aluminum edges and subtle ultraviolet overhead glow.",
+        baseHex: "#5e426a",
+        accentHex: "#a97fc4",
+        brightHex: "#cba9e0",
+        glowRgba: "rgba(169, 127, 196, 0.28)",
+        body: "assets/cars/car_body_amethyst.png",
+        rearWheel: "assets/wheels/wheel_rear_amethyst.png",
+        frontWheel: "assets/wheels/wheel_front_amethyst.png",
+        ledDesktop: "assets/leds/led_amethyst.png",
+        floorDesktop: "assets/floors/floor_amethyst.png",
+        ledMobile: "assets/mobile/led_amethyst_mobile.png",
+        floorMobile: "assets/mobile/floor_amethyst_mobile.png",
+      },
+    ];
+
+    const siteHeader = document.getElementById("siteHeader");
+    const heroDock = document.getElementById("heroDock");
+    const heroScrim = document.getElementById("heroScrim");
+    const headerEditionTag = document.getElementById("headerEditionTag");
+    const bgFixedImg = document.getElementById("bgFixedImg");
+    const floorPlane = document.getElementById("floorPlane");
+    const ledPlane = document.getElementById("ledPlane");
+    const carPlane = document.getElementById("carPlane");
+
+    const heroTitle = document.getElementById("heroTitle");
+    const heroDesc = document.getElementById("heroDesc");
+    const swatchBtns = Array.from(document.querySelectorAll(".swatch-btn"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const autoPlayBtn = document.getElementById("autoPlayBtn");
+    const paintGrid = document.getElementById("paintGrid");
+
+    const mobileMq = window.matchMedia("(max-width: 768px)");
+    let isMobileMode = mobileMq.matches;
+    let currentIdx = 0;
+    let isAnimating = false;
+    let autoTimer = null;
+
+    function setMovingUI(moving) {
+      siteHeader.classList.toggle("is-moving", moving);
+      heroDock.classList.toggle("is-moving", moving);
+      heroScrim.classList.toggle("is-moving", moving);
+    }
+
+    function applyThemeTokens(ed) {
+      const root = document.documentElement;
+      root.style.setProperty("--car-base", ed.baseHex);
+      root.style.setProperty("--car-accent", ed.accentHex);
+      root.style.setProperty("--car-bright", ed.brightHex);
+      root.style.setProperty("--car-glow", ed.glowRgba);
+
+      headerEditionTag.textContent = ed.tag;
+      heroTitle.textContent = ed.title;
+      heroDesc.textContent = ed.desc;
+
+      swatchBtns.forEach((btn, idx) => {
+        btn.setAttribute("aria-pressed", idx === currentIdx ? "true" : "false");
+      });
+
+      paintGrid.querySelectorAll(".paint-tile").forEach((tile, idx) => {
+        tile.classList.toggle("active", idx === currentIdx);
+      });
+    }
+
+    function createStageAsset(src, alt) {
+      const img = document.createElement("img");
+      img.className = "stage-asset";
+      img.src = src;
+      img.alt = alt;
+      img.decoding = "sync";
+      return img;
+    }
+
+    function createCarRig(ed) {
+      const rig = document.createElement("div");
+      rig.className = "car-rig";
+
+      const shadow = document.createElement("div");
+      shadow.className = "car-contact-shadow";
+
+      const body = document.createElement("img");
+      body.className = "car-body-img";
+      body.src = ed.body;
+      body.alt = `Porsche 911 GT3 RS ${ed.title}`;
+      body.decoding = "sync";
+
+      const rearMount = document.createElement("div");
+      rearMount.className = "wheel-mount rear";
+      const rearDisc = document.createElement("img");
+      rearDisc.className = "wheel-disc";
+      rearDisc.src = ed.rearWheel;
+      rearDisc.alt = "";
+      rearDisc.decoding = "sync";
+      rearMount.appendChild(rearDisc);
+
+      const frontMount = document.createElement("div");
+      frontMount.className = "wheel-mount front";
+      const frontDisc = document.createElement("img");
+      frontDisc.className = "wheel-disc";
+      frontDisc.src = ed.frontWheel;
+      frontDisc.alt = "";
+      frontDisc.decoding = "sync";
+      frontMount.appendChild(frontDisc);
+
+      rig.appendChild(shadow);
+      rig.appendChild(body);
+      rig.appendChild(rearMount);
+      rig.appendChild(frontMount);
+      return rig;
+    }
+
+    function syncResponsiveBackdropImages() {
+      isMobileMode = mobileMq.matches;
+      bgFixedImg.src = isMobileMode
+        ? "assets/mobile/bg_showroom_mobile.jpg"
+        : "assets/backgrounds/bg_showroom_fixed.jpg";
+
+      const ed = EDITIONS[currentIdx];
+      const activeFloor = floorPlane.lastElementChild;
+      const activeLed = ledPlane.lastElementChild;
+      if (activeFloor) activeFloor.src = isMobileMode ? ed.floorMobile : ed.floorDesktop;
+      if (activeLed) activeLed.src = isMobileMode ? ed.ledMobile : ed.ledDesktop;
+    }
+
+    function buildPaintGrid() {
+      paintGrid.innerHTML = "";
+      EDITIONS.forEach((ed, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `paint-tile ${idx === currentIdx ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="paint-thumb"><img src="${ed.body}" alt="${ed.title}" /></div>
+          <div class="paint-swatch-bar" style="background:linear-gradient(90deg, ${ed.baseHex}, ${ed.accentHex});"></div>
+          <div>
+            <div class="paint-title">${ed.title}</div>
+            <div class="paint-code">${ed.code}</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          stopAutoTour();
+          const dir = idx >= currentIdx ? 1 : -1;
+          document.getElementById("hero").scrollIntoView({ behavior: "smooth" });
+          setTimeout(() => switchEdition(idx, dir), 280);
+        });
+        paintGrid.appendChild(btn);
+      });
+    }
+
+    function preloadAndDecodeAll() {
+      const urls = [
+        "assets/backgrounds/bg_showroom_fixed.jpg",
+        "assets/mobile/bg_showroom_mobile.jpg",
+        "assets/branding/porsche_crest_gold.svg",
+      ];
+      EDITIONS.forEach((ed) => {
+        urls.push(
+          ed.body,
+          ed.rearWheel,
+          ed.frontWheel,
+          ed.ledDesktop,
+          ed.floorDesktop,
+          ed.ledMobile,
+          ed.floorMobile
+        );
+      });
+      urls.forEach((u) => {
+        const img = new Image();
+        img.src = u;
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+      });
+    }
+
+    // Calm 3-Phase Showroom Sequence (Zero dark flash, pure transform/opacity/clipPath):
+    // Phase 1 (0..450ms): Header & Bottom Hero HUD hide cleanly; Current car exits right (+1) or reverses left (-1); old lighting holds steady.
+    // Phase 2 (450..640ms hold -> 640..1160ms top->down wipe): Clean empty architectural room beat, then calm top-down LED + Floor transformation while old glow gently fades cleanly AFTER new wipes over.
+    // Phase 3 (1160..1820ms): Next car rolls/reverses in smoothly with spinning forged wheels -> Stops cleanly -> Header + Hero HUD glide smoothly back!
+    function switchEdition(nextIdx, direction = 1) {
+      if (isAnimating || nextIdx === currentIdx) return;
+      isAnimating = true;
+
+      const dir = direction >= 0 ? 1 : -1;
+      currentIdx = nextIdx;
+      const ed = EDITIONS[nextIdx];
+      applyThemeTokens(ed);
+
+      // Hide both Header & Bottom Edition Texts/Controls smoothly while moving
+      setMovingUI(true);
+
+      const oldRig = carPlane.firstElementChild;
+      const oldWheels = oldRig ? Array.from(oldRig.querySelectorAll(".wheel-disc")) : [];
+      const oldFloor = floorPlane.firstElementChild;
+      const oldLed = ledPlane.firstElementChild;
+
+      const exitX = dir === 1 ? "118vw" : "-118vw";
+      const entryStartX = dir === 1 ? "-118vw" : "118vw";
+      const exitSpinDeg = dir === 1 ? 560 : -560;
+      const entryStartSpinDeg = dir === 1 ? -640 : 640;
+
+      // Phase 1: Old Porsche drives cleanly out (0..450ms) — zero filter blur so GPU texture never flashes black
+      let exitAnim = null;
+      if (oldRig) {
+        oldWheels.forEach((wheel) => {
+          wheel.animate(
+            [
+              { transform: "rotate(0deg)" },
+              { transform: `rotate(${exitSpinDeg}deg)` },
+            ],
+            { duration: 450, easing: "cubic-bezier(0.55, 0.05, 0.68, 0.53)", fill: "forwards" }
+          );
+        });
+
+        exitAnim = oldRig.animate(
+          [
+            { transform: "translate3d(0, 0, 0)", opacity: 1 },
+            { transform: `translate3d(${exitX}, 0, 0)`, opacity: 1 },
+          ],
+          { duration: 450, easing: "cubic-bezier(0.55, 0.05, 0.68, 0.53)", fill: "forwards" }
+        );
+
+        exitAnim.finished.then(() => {
+          if (oldRig && oldRig.parentNode) oldRig.remove();
+        });
+      }
+
+      // Phase 2: Brief clean showroom rest (450..620ms) -> Calm Top->Down Lighting Wipe (620..1120ms)
+      // Keep old glow steadily visible while the new glow sweeps top->bottom cleanly OVER it, preventing any black drop!
+      const newLed = createStageAsset(isMobileMode ? ed.ledMobile : ed.ledDesktop, ed.title);
+      newLed.style.clipPath = "inset(0% 0% 100% 0%)";
+      ledPlane.appendChild(newLed);
+
+      newLed.animate(
+        [
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)" },
+        ],
+        { duration: 480, delay: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+
+      const newFloor = createStageAsset(isMobileMode ? ed.floorMobile : ed.floorDesktop, ed.title);
+      newFloor.style.clipPath = "inset(0% 0% 100% 0%)";
+      floorPlane.appendChild(newFloor);
+
+      newFloor.animate(
+        [
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)" },
+        ],
+        { duration: 500, delay: 660, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+
+      if (oldLed) {
+        oldLed.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 340, delay: 840, easing: "ease-out", fill: "forwards" }
+        ).finished.then(() => {
+          if (oldLed.parentNode) oldLed.remove();
+        });
+      }
+      if (oldFloor) {
+        oldFloor.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 360, delay: 860, easing: "ease-out", fill: "forwards" }
+        ).finished.then(() => {
+          if (oldFloor.parentNode) oldFloor.remove();
+        });
+      }
+
+      // Phase 3: New Porsche glides in AFTER room holds & lighting completes cleanly (1140..1800ms)
+      const newRig = createCarRig(ed);
+      newRig.style.transform = `translate3d(${entryStartX}, 0, 0)`;
+      carPlane.appendChild(newRig);
+
+      const newWheels = Array.from(newRig.querySelectorAll(".wheel-disc"));
+      newWheels.forEach((wheel) => {
+        wheel.style.transform = `rotate(${entryStartSpinDeg}deg)`;
+        wheel.animate(
+          [
+            { transform: `rotate(${entryStartSpinDeg}deg)` },
+            { transform: "rotate(0deg)" },
+          ],
+          { duration: 660, delay: 1140, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+        );
+      });
+
+      const enterAnim = newRig.animate(
+        [
+          { transform: `translate3d(${entryStartX}, 0, 0)` },
+          { transform: `translate3d(${dir === 1 ? "-7vw" : "7vw"}, 0, 0)`, offset: 0.74 },
+          { transform: `translate3d(${dir === 1 ? "0.35vw" : "-0.35vw"}, 0, 0)`, offset: 0.91 },
+          { transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: 660, delay: 1140, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+      );
+
+      Promise.all([
+        enterAnim.finished,
+        exitAnim ? exitAnim.finished : Promise.resolve(),
+      ]).finally(() => {
+        newRig.style.transform = "translate3d(0, 0, 0)";
+        newWheels.forEach((w) => {
+          w.style.transform = "rotate(0deg)";
+        });
+        newLed.style.clipPath = "inset(0% 0% 0% 0%)";
+        newLed.style.opacity = "1";
+        newFloor.style.clipPath = "inset(0% 0% 0% 0%)";
+        newFloor.style.opacity = "1";
+        isAnimating = false;
+
+        // Car has stopped -> smoothly bring back Top Main Header + Bottom Texts/Controls
+        setMovingUI(false);
+      });
+    }
+
+    function stepEdition(delta) {
+      const next = (currentIdx + delta + EDITIONS.length) % EDITIONS.length;
+      switchEdition(next, delta);
+    }
+
+    function stopAutoTour() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      autoPlayBtn.setAttribute("aria-pressed", "false");
+    }
+
+    function init() {
+      const initial = EDITIONS[currentIdx];
+      syncResponsiveBackdropImages();
+      floorPlane.appendChild(createStageAsset(isMobileMode ? initial.floorMobile : initial.floorDesktop, initial.title));
+      ledPlane.appendChild(createStageAsset(isMobileMode ? initial.ledMobile : initial.ledDesktop, initial.title));
+      carPlane.appendChild(createCarRig(initial));
+
+      buildPaintGrid();
+      applyThemeTokens(initial);
+      preloadAndDecodeAll();
+
+      swatchBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopAutoTour();
+          const idx = Number(btn.dataset.idx);
+          const dir = idx >= currentIdx ? 1 : -1;
+          switchEdition(idx, dir);
+        });
+      });
+
+      prevBtn.addEventListener("click", () => {
+        stopAutoTour();
+        stepEdition(-1);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        stopAutoTour();
+        stepEdition(1);
+      });
+
+      autoPlayBtn.addEventListener("click", () => {
+        if (autoTimer) {
+          stopAutoTour();
+        } else {
+          autoPlayBtn.setAttribute("aria-pressed", "true");
+          stepEdition(1);
+          autoTimer = setInterval(() => stepEdition(1), 3900);
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          stopAutoTour();
+          stepEdition(1);
+        } else if (e.key === "ArrowLeft") {
+          stopAutoTour();
+          stepEdition(-1);
+        }
+      });
+
+      mobileMq.addEventListener("change", syncResponsiveBackdropImages);
+
+      window.addEventListener("scroll", () => {
+        siteHeader.classList.toggle("scrolled", window.scrollY > 36);
+      }, { passive: true });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+    }
+
+    init();
+  </script>
+</body>
+</html>
